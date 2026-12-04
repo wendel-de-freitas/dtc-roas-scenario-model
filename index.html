@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROAS scenario model | Wendel de Freitas</title>
+<meta name="description" content="Can paid media carry the online revenue target? Move the budget, ROAS, AOV and margin and see the gap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#15271B; --bg:#F5F7F2; --sage:#CBD6CB; --green:#2E7A3C; --muted:#5C6B60; --warn:#B4532A; --card:#FFFFFF; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; line-height:1.5; }
+  main { max-width:1040px; margin:0 auto; padding:28px 20px 64px; }
+  .eyebrow { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.08em; color:var(--green); text-transform:uppercase; }
+  h1 { font-family:Syne, Inter, sans-serif; font-weight:800; font-size:clamp(30px, 6vw, 54px); line-height:1.02; margin:10px 0 12px; letter-spacing:-.01em; }
+  h1 em { font-style:normal; color:var(--green); }
+  .lede { max-width:62ch; color:var(--muted); margin:0 0 28px; }
+  .grid { display:grid; gap:20px; grid-template-columns:1fr; }
+  @media (min-width:860px) { .grid { grid-template-columns:340px 1fr; align-items:start; } }
+  .card { min-width:0; background:var(--card); border:1px solid var(--sage); border-radius:14px; padding:20px; }
+  .card h2 { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; font-weight:500; }
+  label { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; font-weight:500; margin-top:16px; }
+  label:first-of-type { margin-top:0; }
+  label output { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:15px; color:var(--green); }
+  input[type=range] { width:100%; accent-color:var(--green); height:32px; margin:2px 0 0; }
+  .presets { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .presets button { flex:1; min-width:0; font:inherit; font-size:13px; font-weight:500; padding:10px 8px; border-radius:10px; border:1px solid var(--sage); background:var(--bg); color:var(--ink); cursor:pointer; }
+  .presets button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .presets button:focus-visible, input:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+  .verdict { font-family:Inter, system-ui, sans-serif; font-weight:700; letter-spacing:-.01em; font-size:clamp(20px, 3.4vw, 28px); line-height:1.15; margin:0 0 6px; }
+  .verdict.short { color:var(--warn); } .verdict.hit { color:var(--green); }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:15px; }
+  .bar { position:relative; height:54px; border-radius:10px; background:repeating-linear-gradient(135deg, transparent 0 7px, rgba(180,83,42,.35) 7px 9px); border:1.5px solid var(--warn); overflow:hidden; }
+  .bar.hit { border-color:var(--green); background:var(--bg); }
+  .fill { position:absolute; inset:0 auto 0 0; background:var(--green); width:0; transition:width .35s ease; display:flex; align-items:center; padding-left:14px; color:var(--bg); font-weight:700; white-space:nowrap; }
+  .scale { display:flex; justify-content:space-between; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; color:var(--muted); margin-top:6px; }
+  .kpis { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:20px; }
+  @media (min-width:620px) { .kpis { grid-template-columns:repeat(4, 1fr); } }
+  .kpi { border:1px solid var(--sage); border-radius:12px; padding:14px; background:var(--bg); }
+  .kpi b { display:block; font-size:22px; font-weight:700; }
+  .kpi span { display:block; font-size:12px; line-height:1.35; color:var(--muted); margin-top:2px; }
+  table { width:100%; border-collapse:collapse; margin-top:22px; font-size:14px; }
+  th, td { text-align:right; padding:10px 8px; border-bottom:1px solid var(--sage); }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  .wrap { overflow-x:auto; }
+  footer { margin-top:32px; font-size:13px; color:var(--muted); }
+  footer a { color:var(--green); }
+  @media (prefers-reduced-motion: reduce) { .fill { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Wendel de Freitas / paid media planning</div>
+  <h1>Can paid media carry <em>the target?</em></h1>
+  <p class="lede">A DTC brand set an online revenue target and a paid budget. Move the inputs to see how much of the target paid media can cover, and how much has to come from email, SMS, ambassadors and organic.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Inputs">
+      <h2>Inputs</h2>
+      <label for="spend">Annual paid spend <output id="oSpend"></output></label>
+      <input id="spend" type="range" min="25000" max="300000" step="5000" value="100000">
+      <label for="target">Online revenue target <output id="oTarget"></output></label>
+      <input id="target" type="range" min="200000" max="1500000" step="25000" value="600000">
+      <label for="roas">Blended ROAS <output id="oRoas"></output></label>
+      <input id="roas" type="range" min="1" max="8" step="0.1" value="4">
+      <label for="aov">Average order value <output id="oAov"></output></label>
+      <input id="aov" type="range" min="40" max="300" step="5" value="140">
+      <label for="gm">Gross margin <output id="oGm"></output></label>
+      <input id="gm" type="range" min="30" max="85" step="1" value="65">
+      <div class="presets" role="group" aria-label="ROAS scenarios">
+        <button type="button" data-roas="2.8">Conservative 2.8x</button>
+        <button type="button" data-roas="4">Base 4.0x</button>
+        <button type="button" data-roas="6">Stretch 6.0x</button>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <h2>Result</h2>
+      <p class="verdict" id="verdict"></p>
+      <p class="sub" id="sub"></p>
+      <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+      <div class="scale"><span>$0</span><span id="scaleT"></span></div>
+      <div class="kpis">
+        <div class="kpi"><b id="kRev"></b><span>Paid revenue</span></div>
+        <div class="kpi"><b id="kCac"></b><span>Cost per order</span></div>
+        <div class="kpi"><b id="kBe"></b><span>Break-even ROAS</span></div>
+        <div class="kpi"><b id="kCm"></b><span>Contribution after media</span></div>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>ROAS</th><th>Paid revenue</th><th>Gap to target</th><th>Non-paid share needed</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Brand anonymized. Default figures are rounded and illustrative, and AOV and gross margin are placeholders. Cost per order treats every order as paid, so it is a floor.
+    Designed and directed by <a href="https://www.wendelfreitas.com">Wendel de Freitas</a>, written with Claude.
+    <a href="https://github.com/wendel-de-freitas/dtc-roas-scenario-model">Read the write-up</a>.
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const usd = v => (v < 0 ? "-" : "") + "$" + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const kfmt = v => (v < 0 ? "-" : "") + "$" + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + "M" : Math.round(Math.abs(v) / 1e3) + "K");
+  const SCEN = [["Conservative", 2.8], ["Base", 4.0], ["Stretch", 6.0]];
+
+  function render() {
+    const spend = +$("spend").value, target = +$("target").value, roas = +$("roas").value;
+    const aov = +$("aov").value, gm = +$("gm").value / 100;
+    const rev = spend * roas, gap = target - rev, share = Math.min(rev / target, 1);
+    $("oSpend").textContent = usd(spend); $("oTarget").textContent = usd(target);
+    $("oRoas").textContent = roas.toFixed(1) + "x"; $("oAov").textContent = usd(aov); $("oGm").textContent = Math.round(gm * 100) + "%";
+    const hit = gap <= 0;
+    $("verdict").className = "verdict " + (hit ? "hit" : "short");
+    $("verdict").textContent = hit ? "Paid media covers the target." : "Paid media leaves a " + kfmt(gap) + " gap.";
+    $("sub").textContent = hit
+      ? "At " + roas.toFixed(1) + "x, " + kfmt(spend) + " returns " + kfmt(rev) + ". Check that this ROAS is realistic before planning on it."
+      : Math.round((1 - share) * 100) + "% of the target has to come from owned and organic channels, or the plan needs " + (target / spend).toFixed(1) + "x blended ROAS.";
+    $("bar").className = "bar" + (hit ? " hit" : "");
+    $("fill").style.width = (share * 100) + "%"; $("fill").textContent = kfmt(rev);
+    $("scaleT").textContent = "Target " + kfmt(target);
+    $("kRev").textContent = kfmt(rev); $("kCac").textContent = "$" + (aov / roas).toFixed(2);
+    $("kBe").textContent = (1 / gm).toFixed(2) + "x"; $("kCm").textContent = kfmt(rev * gm - spend);
+    $("rows").innerHTML = SCEN.map(([n, r]) => {
+      const rv = spend * r, g = Math.max(target - rv, 0);
+      return "<tr><td>" + n + "</td><td>" + r.toFixed(1) + "x</td><td>" + kfmt(rv) + "</td><td>" + (g ? kfmt(g) : "none") + "</td><td>" + Math.round(g / target * 100) + "%</td></tr>";
+    }).join("");
+    document.querySelectorAll(".presets button").forEach(b => b.setAttribute("aria-pressed", (+b.dataset.roas === roas).toString()));
+  }
+  document.querySelectorAll("input[type=range]").forEach(i => i.addEventListener("input", render));
+  document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => { $("roas").value = b.dataset.roas; render(); }));
+  render();
+</script>
+</body>
+</html>

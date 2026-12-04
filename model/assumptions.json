@@ -1,0 +1,23 @@
+{
+  "_note": "Brand anonymized. Figures are rounded and illustrative. AOV and gross margin are placeholders to replace with finance actuals.",
+  "annual_paid_spend": 100000,
+  "online_revenue_target": 600000,
+  "average_order_value": 140,
+  "gross_margin": 0.65,
+  "scenarios": {
+    "Conservative": 2.8,
+    "Base": 4.0,
+    "Stretch": 6.0
+  },
+  "channel_split": {
+    "Meta": 0.45,
+    "Google": 0.35,
+    "TikTok": 0.20
+  },
+  "quarterly_pacing": {
+    "Q1": 0.26,
+    "Q2": 0.34,
+    "Q3": 0.22,
+    "Q4": 0.18
+  }
+}

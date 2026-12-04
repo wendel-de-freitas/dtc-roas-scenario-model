@@ -1,0 +1,4 @@
+scenario,blended_roas,paid_revenue,gap_to_target,share_of_target_from_paid,orders,cac,contribution_after_media
+Conservative,2.8,280000,320000,0.467,2000,50.0,82000
+Base,4.0,400000,200000,0.667,2857,35.0,160000
+Stretch,6.0,600000,0,1.0,4286,23.33,290000
